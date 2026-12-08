@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SADO UI Launcher</title>
+<style>
+  :root {
+    --bg: #07070c;
+    --card: rgba(20, 20, 35, 0.65);
+    --accent1: #ff0055;
+    --accent2: #7000ff;
+    --accent3: #00f0ff;
+    --text: #ffffff;
+    --subtext: #a0a0c0;
+    --glow: 0 0 18px rgba(112, 0, 255, 0.6);
+  }
+
+  /* Temalar */
+  [data-theme="red"] {
+    --bg: #0a0406;
+    --accent1: #ff1e42;
+    --accent2: #ff6b00;
+    --accent3: #ff0055;
+    --glow: 0 0 18px rgba(255, 30, 66, 0.65);
+  }
+  [data-theme="cyber"] {
+    --bg: #080512;
+    --accent1: #b829ff;
+    --accent2: #00f0ff;
+    --accent3: #ff00aa;
+    --glow: 0 0 18px rgba(184, 41, 255, 0.65);
+  }
+  [data-theme="blue"] {
+    --bg: #060b19;
+    --accent1: #0077ff;
+    --accent2: #00e1ff;
+    --accent3: #ffffff;
+    --glow: 0 0 18px rgba(0, 119, 255, 0.65);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    transition: background 0.4s ease;
+  }
+
+  /* Arxa fon canlı RGB işıq kürələri */
+  .bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(75px);
+    opacity: 0.45;
+    z-index: 0;
+    animation: floatOrb 8s infinite alternate ease-in-out;
+  }
+  .orb1 { width: 240px; height: 240px; background: var(--accent1); top: -40px; left: -50px; }
+  .orb2 { width: 260px; height: 260px; background: var(--accent2); bottom: 60px; right: -60px; animation-delay: -4s; }
+  .orb3 { width: 180px; height: 180px; background: var(--accent3); top: 40%; left: 30%; opacity: 0.25; }
+
+  @keyframes floatOrb {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(25px, 35px) scale(1.15); }
+  }
+
+  /* Üst Panel */
+  .top-bar {
+    z-index: 2;
+    padding: 18px 20px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .brand {
+    font-weight: 900;
+    font-size: 18px;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--accent1), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: var(--glow);
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .pill-btn {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(12px);
+    box-shadow: var(--glow);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .pill-btn:active { transform: scale(0.92); }
+
+  /* Saat və Sistem Vidceti */
+  .hero-widget {
+    z-index: 2;
+    margin: 5px 20px;
+    padding: 22px;
+    border-radius: 26px;
+    background: var(--card);
+    backdrop-filter: blur(16px);
+    border: 1.5px solid transparent;
+    background-image: linear-gradient(var(--card), var(--card)), 
+                      linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: var(--glow);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .clock {
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1;
+    background: linear-gradient(180deg, #ffffff, #cfd8ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .date-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--subtext);
+  }
+
+  .battery-badge {
+    background: rgba(0, 240, 255, 0.15);
+    color: var(--accent3);
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 12px;
+  }
+
+  /* SADO Game Hub Bölməsi */
+  .section-title {
+    z-index: 2;
+    padding: 12px 24px 6px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--subtext);
+    font-weight: 700;
+  }
+
+  .app-grid {
+    z-index: 2;
+    padding: 5px 20px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  .app-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  .app-item:active {
+    transform: scale(0.85);
+  }
+
+  .app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-icon::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.25), transparent);
+    pointer-events: none;
+  }
+
+  .app-name {
+    font-size: 11px;
+    font-weight: 600;
+    color: #e0e0f5;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70px;
+  }
+
+  /* Alt Dock Paneli */
+  .dock-container {
+    z-index: 2;
+    padding: 10px 18px 22px;
+  }
+
+  .drawer-trigger {
+    width: 46px;
+    height: 5px;
+    background: rgba(255,255,255,0.35);
+    border-radius: 10px;
+    margin: 0 auto 12px;
+    cursor: pointer;
+  }
+
+  .dock {
+    background: rgba(25, 25, 45, 0.75);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 28px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    box-shadow: var(--glow);
+  }
+
+  /* App Drawer (Bütün Tətbiqlər Pəncərəsi) */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 8, 16, 0.94);
+    backdrop-filter: blur(25px);
+    z-index: 10;
+    transform: translateY(100%);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 24px 20px;
+  }
+
+  .drawer.open {
+    transform: translateY(0);
+  }
+
+  .drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .search-box {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 18px;
+    border: 1px solid var(--accent2);
+    background: rgba(255,255,255,0.07);
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    margin-bottom: 20px;
+    box-shadow: var(--glow);
+  }
+
+  .drawer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    overflow-y: auto;
+    padding-bottom: 30px;
+  }
+</style>
+</head>
+<body data-theme="rgb">
+
+  <div class="bg-orb orb1"></div>
+  <div class="bg-orb orb2"></div>
+  <div class="bg-orb orb3"></div>
+
+  <!-- Üst Panel -->
+  <div class="top-bar">
+    <div class="brand">SADO UI ⚡</div>
+    <div class="controls">
+      <button class="pill-btn" onclick="cycleTheme()">🎨 Rəng Dəyiş</button>
+      <button class="pill-btn" onclick="toggleDrawer(true)">☰ Menyular</button>
+    </div>
+  </div>
+
+  <!-- Saat və Sistem Vidceti -->
+  <div class="hero-widget">
+    <div class="clock" id="clock">00:00</div>
+    <div class="date-row">
+      <span id="date">Yüklənir...</span>
+      <span class="battery-badge" id="battery">⚡ 100%</span>
+    </div>
+  </div>
+
+  <!-- SADO Game & Hub Bölməsi -->
+  <div>
+    <div class="section-title">🔥 SADO Game & Tool Hub</div>
+    <div class="app-grid">
+      <div class="app-item" onclick="launchApp('roblox://')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #ff0044, #550022);">🎮</div>
+        <span class="app-name">Roblox</span>
+      </div>
+      <div class="app-item" onclick="launchApp('intent://#Intent;package=jp.konami.pesam;end')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #0055ff, #001166);">⚽</div>
+        <span class="app-name">eFootball</span>
+      </div>
+      <div class="app-item" onclick="launchApp('intent://#Intent;package=com.oxidedev.oxide;end')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #ff7700, #441100);">🪓</div>
+        <span class="app-name">Oxide</span>
+      </div>
+      <div class="app-item" onclick="launchApp('https://discord.com/app')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #5865F2, #23272A);">💬</div>
+        <span class="app-name">Discord</span>
+      </div>
+      <div class="app-item" onclick="launchApp('https://github.com')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #333, #000);">🐙</div>
+        <span class="app-name">GitHub</span>
+      </div>
+      <div class="app-item" onclick="launchApp('https://www.tiktok.com')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #00f2fe, #fe0979);">🎵</div>
+        <span class="app-name">TikTok</span>
+      </div>
+      <div class="app-item" onclick="launchApp('https://www.youtube.com')">
+        <div class="app-icon" style="background: linear-gradient(135deg, #ff0000, #660000);">▶️</div>
+        <span class="app-name">YouTube</span>
+      </div>
+      <div class="app-item" onclick="toggleDrawer(true)">
+        <div class="app-icon" style="background: linear-gradient(135deg, #8e2de2, #4a00e0);">💠</div>
+        <span class="app-name">Hamısı</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alt Dock Paneli -->
+  <div class="dock-container" id="swipeZone">
+    <div class="drawer-trigger" onclick="toggleDrawer(true)"></div>
+    <div class="dock">
+      <div class="app-item" onclick="launchApp('tel:')">
+        <div class="app-icon" style="width:52px;height:52px;background:linear-gradient(135deg,#00c853,#004d40);">📞</div>
+      </div>
+      <div class="app-item" onclick="launchApp('https://wa.me/')">
+        <div class="app-icon" style="width:52px;height:52px;background:linear-gradient(135deg,#25D366,#075E54);">💚</div>
+      </div>
+      <div class="app-item" onclick="toggleDrawer(true)">
+        <div class="app-icon" style="width:56px;height:56px;border:2px solid var(--accent3);background:linear-gradient(135deg,var(--accent1),var(--accent2));">🚀</div>
+      </div>
+      <div class="app-item" onclick="launchApp('https://www.google.com')">
+        <div class="app-icon" style="width:52px;height:52px;background:linear-gradient(135deg,#2979ff,#1a237e);">🌐</div>
+      </div>
+      <div class="app-item" onclick="launchApp('intent://#Intent;action=android.settings.SETTINGS;end')">
+        <div class="app-icon" style="width:52px;height:52px;background:linear-gradient(135deg,#607d8b,#263238);">⚙️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Drawer (Bütün Tətbiqlər) -->
+  <div class="drawer" id="appDrawer">
+    <div class="drawer-header">
+      <span class="brand">SADO APP DRAWER</span>
+      <button class="pill-btn" onclick="toggleDrawer(false)">✕ Bağla</button>
+    </div>
+    <input type="text" class="search-box" id="searchInput" placeholder="🔍 Tətbiq və ya oyun axtar..." onkeyup="filterApps()">
+    <div class="drawer-grid" id="drawerGrid"></div>
+  </div>
+
+<script>
+  // Temalar siyahısı
+  const themes = ['rgb', 'cyber', 'red', 'blue'];
+  let currentTheme = 0;
+
+  function cycleTheme() {
+    currentTheme = (currentTheme + 1) % themes.length;
+    document.body.setAttribute('data-theme', themes[currentTheme]);
+    localStorage.setItem('sado_theme', themes[currentTheme]);
+  }
+
+  // Yaddaşdakı temanı yüklə
+  const savedTheme = localStorage.getItem('sado_theme');
+  if (savedTheme) document.body.setAttribute('data-theme', savedTheme);
+
+  // Canlı Saat və Tarix
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('clock').innerText = `${h}:${m}`;
+
+    const days = ['Bazar', 'Bazar ertəsi', 'Çərşənbə axşamı', 'Çərşənbə', 'Cümə axşamı', 'Cümə', 'Şənbə'];
+    const months = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İyul', 'Avqust', 'Sentyabr', 'Oktyabr', 'Noyabr', 'Dekabr'];
+    document.getElementById('date').innerText = `${days[now.getDay()]}, ${now.getDate()} ${months[now.getMonth()]}`;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Real Batareya Göstəricisi
+  if ('getBattery' in navigator) {
+    navigator.getBattery().then(bat => {
+      function updateBat() {
+        const level = Math.round(bat.level * 100);
+        document.getElementById('battery').innerText = `${bat.charging ? '⚡' : '🔋'} ${level}%`;
+      }
+      updateBat();
+      bat.addEventListener('levelchange', updateBat);
+      bat.addEventListener('chargingchange', updateBat);
+    });
+  }
+
+  // Tətbiq siyahısı
+  const allApps = [
+    { name: 'Roblox', icon: '🎮', color: '#ff0044', url: 'roblox://' },
+    { name: 'eFootball', icon: '⚽', color: '#0055ff', url: 'intent://#Intent;package=jp.konami.pesam;end' },
+    { name: 'Oxide', icon: '🪓', color: '#ff7700', url: 'intent://#Intent;package=com.oxidedev.oxide;end' },
+    { name: 'Discord', icon: '💬', color: '#5865F2', url: 'https://discord.com/app' },
+    { name: 'GitHub', icon: '🐙', color: '#333333', url: 'https://github.com' },
+    { name: 'Render', icon: '☁️', color: '#46E3B7', url: 'https://dashboard.render.com' },
+    { name: 'TikTok', icon: '🎵', color: '#fe0979', url: 'https://www.tiktok.com' },
+    { name: 'YouTube', icon: '▶️', color: '#ff0000', url: 'https://www.youtube.com' },
+    { name: 'WhatsApp', icon: '💚', color: '#25D366', url: 'https://wa.me/' },
+    { name: 'Telegram', icon: '✈️', color: '#0088cc', url: 'https://t.me/' },
+    { name: 'Chrome', icon: '🌐', color: '#4285F4', url: 'https://www.google.com' },
+    { name: 'Kamera', icon: '📷', color: '#607d8b', url: 'intent://#Intent;action=android.media.action.IMAGE_CAPTURE;end' },
+    { name: 'Ayarlar', icon: '⚙️', color: '#455a64', url: 'intent://#Intent;action=android.settings.SETTINGS;end' },
+    { name: 'Play Market', icon: '🛍️', color: '#00c853', url: 'market://search?q=' },
+    { name: 'Mantis Pro', icon: '🕹️', color: '#9c27b0', url: 'intent://#Intent;package=app.mantispro.gamepad;end' },
+    { name: 'Kalkulyator', icon: '🧮', color: '#ff9800', url: 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALCULATOR;end' }
+  ];
+
+  function renderApps(list) {
+    const grid = document.getElementById('drawerGrid');
+    grid.innerHTML = '';
+    list.forEach(app => {
+      grid.innerHTML += `
+        <div class="app-item" onclick="launchApp('${app.url}')">
+          <div class="app-icon" style="background: linear-gradient(135deg, ${app.color}, #111);">${app.icon}</div>
+          <span class="app-name">${app.name}</span>
+        </div>
+      `;
+    });
+  }
+  renderApps(allApps);
+
+  function filterApps() {
+    const q = document.getElementById('searchInput').value.toLowerCase();
+    renderApps(allApps.filter(a => a.name.toLowerCase().includes(q)));
+  }
+
+  function toggleDrawer(open) {
+    const drawer = document.getElementById('appDrawer');
+    if (open) drawer.classList.add('open');
+    else drawer.classList.remove('open');
+  }
+
+  function launchApp(url) {
+    window.location.href = url;
+  }
+
+  // Barmaqla yuxarı sürüşdürəndə App Drawer açılsın
+  let startY = 0;
+  document.addEventListener('touchstart', e => startY = e.touches[0].clientY);
+  document.addEventListener('touchend', e => {
+    let endY = e.changedTouches[0].clientY;
+    if (startY - endY > 80) toggleDrawer(true);
+    if (endY - startY > 100) toggleDrawer(false);
+  });
+</script>
+</body>
+</html>
